@@ -1,4 +1,4 @@
-require 'csv'
+require "csv"
 
 class StatcastService
   ORACLE_PARK_VENUE_ID = 2395

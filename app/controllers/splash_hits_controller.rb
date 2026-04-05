@@ -21,7 +21,7 @@ class SplashHitsController < ApplicationController
       { batter_name: "Buster Posey",     game_date: "2012-05-25", season: 2012, distance: 415.0, pitcher_name: "Mat Latos" },
       { batter_name: "Hunter Pence",     game_date: "2013-07-22", season: 2013, distance: 422.0, pitcher_name: "Paul Maholm" },
       { batter_name: "Brandon Belt",     game_date: "2015-06-01", season: 2015, distance: 418.0, pitcher_name: "Zack Greinke" },
-      { batter_name: "Madison Bumgarner",game_date: "2016-09-21", season: 2016, distance: 408.0, pitcher_name: "Trevor Williams" },
+      { batter_name: "Madison Bumgarner", game_date: "2016-09-21", season: 2016, distance: 408.0, pitcher_name: "Trevor Williams" },
       { batter_name: "Evan Longoria",    game_date: "2018-05-08", season: 2018, distance: 425.0, pitcher_name: "Patrick Corbin" },
       { batter_name: "Mike Yastrzemski", game_date: "2019-09-03", season: 2019, distance: 412.0, pitcher_name: "Caleb Smith" },
       { batter_name: "Brandon Crawford", game_date: "2021-07-18", season: 2021, distance: 416.0, pitcher_name: "Ryan Weathers" },
@@ -29,7 +29,7 @@ class SplashHitsController < ApplicationController
       { batter_name: "Joc Pederson",     game_date: "2021-09-14", season: 2021, distance: 433.0, pitcher_name: "Blake Treinen" },
       { batter_name: "Wilmer Flores",    game_date: "2022-08-11", season: 2022, distance: 411.0, pitcher_name: "Tyler Anderson" },
       { batter_name: "J.D. Davis",       game_date: "2023-04-22", season: 2023, distance: 409.0, pitcher_name: "Lance Lynn" },
-      { batter_name: "Matt Chapman",     game_date: "2024-05-17", season: 2024, distance: 427.0, pitcher_name: "Ranger Suarez" },
+      { batter_name: "Matt Chapman",     game_date: "2024-05-17", season: 2024, distance: 427.0, pitcher_name: "Ranger Suarez" }
     ]
     SplashHit.insert_all(hits.map { |h| h.merge(created_at: Time.now, updated_at: Time.now) })
   end

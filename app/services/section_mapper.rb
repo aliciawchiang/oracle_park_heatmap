@@ -21,7 +21,7 @@ class SectionMapper
     { section: 114, x_min: 130, x_max: 145, y_min: 85,  y_max: 130 },  # CF
     { section: 108, x_min: 145, x_max: 160, y_min: 90,  y_max: 140 },
     { section: 109, x_min: 60,  x_max: 80,  y_min: 145, y_max: 175 },  # LF foul line
-    { section: 110, x_min: 40,  x_max: 60,  y_min: 155, y_max: 195 },
+    { section: 110, x_min: 40,  x_max: 60,  y_min: 155, y_max: 195 }
   ]
 
   def self.map(hc_x, hc_y)

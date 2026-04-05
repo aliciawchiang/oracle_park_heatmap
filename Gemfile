@@ -41,20 +41,20 @@ gem "thruster", require: false
 gem "image_processing", "~> 1.2"
 
 # HTTP requests to Statcast and MLB APIs
-gem 'faraday'
+gem "faraday"
 
 # Anthropic Claude API
-gem 'anthropic'
+gem "anthropic"
 
 # Background jobs for data fetching
-gem 'sidekiq'
+gem "sidekiq"
 
-gem 'csv'
+gem "csv"
 
 group :development, :test do
-  gem 'rspec-rails'
-  gem 'factory_bot_rails'
-  gem 'webmock'
+  gem "rspec-rails"
+  gem "factory_bot_rails"
+  gem "webmock"
 end
 
 group :development, :test do

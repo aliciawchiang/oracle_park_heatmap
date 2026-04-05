@@ -10,7 +10,7 @@ RSpec.describe ClaudeInsightService do
     end
 
     let(:fake_message)  { double(text: "This section sees a lot of action.") }
-    let(:fake_response) { double(content: [fake_message]) }
+    let(:fake_response) { double(content: [ fake_message ]) }
     let(:fake_messages) { double(create: fake_response) }
     let(:fake_client)   { double(messages: fake_messages) }
 

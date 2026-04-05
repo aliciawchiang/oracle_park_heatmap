@@ -13,7 +13,7 @@ class ClaudeInsightService
         model:      "claude-sonnet-4-5-20250929",
         max_tokens: 200,
         system:     system_prompt,
-        messages:   [{ role: "user", content: user_prompt(section, stats) }]
+        messages:   [ { role: "user", content: user_prompt(section, stats) } ]
     )
 
     text = response.content.first.text
@@ -36,10 +36,10 @@ class ClaudeInsightService
 
     def user_prompt(section, stats)
         hand_note = case stats[:hand_filter]
-                    when "L" then "Filtered to left-handed batters only."
-                    when "R" then "Filtered to right-handed batters only."
-                    else "All batters included."
-                    end
+        when "L" then "Filtered to left-handed batters only."
+        when "R" then "Filtered to right-handed batters only."
+        else "All batters included."
+        end
 
         "Section #{section} at Oracle Park. #{hand_note}\n\n" \
         "Total balls in play reaching this section: #{stats[:total]}\n" \
