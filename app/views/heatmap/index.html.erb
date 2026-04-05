@@ -1,0 +1,173 @@
+<div style="display: flex; gap: 2rem; padding: 2rem; font-family: sans-serif;">
+
+    <div style="margin-bottom: 1rem;">
+        <%= link_to "View McCovey Cove splash hits →", splash_hits_path,
+            style: "font-size: 0.85rem; color: #4a90d9; text-decoration: none;" %>
+    </div>
+
+  <%# — Left panel: filters + heatmap — %>
+  <div style="flex: 1;">
+    <h1 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem;">
+      Oracle Park — Batted Ball Heatmap
+    </h1>
+    <p style="color: #666; margin-bottom: 1.5rem; font-size: 0.9rem;">
+      2024 Statcast data · Click a section for a Claude-powered fan insight
+    </p>
+
+    <%# Handedness filter %>
+    <div style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem;">
+      <% [["All batters", nil], ["Left-handed", "L"], ["Right-handed", "R"]].each do |label, val| %>
+        <% active = @hand_filter == val %>
+        <%= link_to label, heatmap_path(hand: val),
+            style: "padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; text-decoration: none;
+                    background: #{active ? '#1a1a2e' : '#f0f0f0'};
+                    color: #{active ? 'white' : '#333'};
+                    font-weight: #{active ? '600' : '400'};" %>
+      <% end %>
+    </div>
+
+    <%# SVG heatmap %>
+    <svg viewBox="0 0 400 380" xmlns="http://www.w3.org/2000/svg"
+         style="width: 100%; max-width: 520px; border: 1px solid #eee; border-radius: 12px; background: #f9f5f0;">
+
+      <%# Field outline %>
+      <ellipse cx="200" cy="340" rx="190" ry="160" fill="#c8e6c9" stroke="#aaa" stroke-width="1"/>
+      <line x1="200" y1="340" x2="60" y2="120" stroke="#aaa" stroke-width="1"/>
+      <line x1="200" y1="340" x2="340" y2="120" stroke="#aaa" stroke-width="1"/>
+      <rect x="185" y="328" width="30" height="20" fill="white" stroke="#999" stroke-width="1" rx="2"/>
+      <text x="200" y="342" text-anchor="middle" font-size="9" fill="#666">Home</text>
+
+      <%# Helper to color sections by count %>
+      <% def section_color(count, max)
+           return "#e0e0e0" if max == 0 || count.nil?
+           pct = count.to_f / max
+           r = (255 * [pct * 2, 1].min).to_i
+           g = (255 * [2 - pct * 2, 1].min).to_i
+           "rgb(#{r},#{g},80)"
+         end %>
+
+      <%# Section polygons — approximate Oracle Park geometry %>
+      <%
+        sections = [
+          { id: 101, points: "320,290 355,260 370,220 340,215 310,260", label_x: 345, label_y: 255 },
+          { id: 102, points: "290,270 320,290 310,260 280,240",          label_x: 305, label_y: 265 },
+          { id: 103, points: "260,255 290,270 280,240 255,225",          label_x: 275, label_y: 255 },
+          { id: 104, points: "230,245 260,255 255,225 228,215",          label_x: 247, label_y: 242 },
+          { id: 105, points: "200,240 230,245 228,215 200,208",          label_x: 217, label_y: 235 },
+          { id: 108, points: "200,208 228,215 220,170 200,165",          label_x: 215, label_y: 195 },
+          { id: 114, points: "170,165 200,165 200,130 170,130",          label_x: 185, label_y: 150 },
+          { id: 136, points: "100,200 130,185 120,150 88,160",           label_x: 110, label_y: 178 },
+          { id: 137, points: "130,185 155,175 148,145 120,150",          label_x: 138, label_y: 168 },
+          { id: 138, points: "155,175 175,168 170,140 148,145",          label_x: 162, label_y: 160 },
+          { id: 139, points: "175,168 190,165 185,138 170,140",          label_x: 180, label_y: 156 },
+          { id: 140, points: "190,165 200,165 200,135 185,138",          label_x: 194, label_y: 153 },
+          { id: 142, points: "60,180 100,200 88,160 55,148",             label_x: 75,  label_y: 172 },
+          { id: 109, points: "80,290 100,270 88,240 65,255",             label_x: 83,  label_y: 265 },
+          { id: 110, points: "55,310 80,290 65,255 42,270",              label_x: 60,  label_y: 285 },
+        ]
+      %>
+
+      <% sections.each do |s| %>
+        <% count = @section_counts[s[:id]] || 0 %>
+        <% color = section_color(count, @max_count) %>
+        <polygon
+          points="<%= s[:points] %>"
+          fill="<%= color %>"
+          stroke="white"
+          stroke-width="1.5"
+          style="cursor: pointer; transition: opacity 0.2s;"
+          data-section="<%= s[:id] %>"
+          data-hand="<%= @hand_filter %>"
+          onmouseover="this.style.opacity='0.75'"
+          onmouseout="this.style.opacity='1'"
+          onclick="fetchInsight(<%= s[:id] %>, '<%= @hand_filter %>')"
+        />
+        <text x="<%= s[:label_x] %>" y="<%= s[:label_y] %>"
+              text-anchor="middle" font-size="9" fill="#333"
+              style="pointer-events: none; font-weight: 600;">
+          <%= s[:id] %>
+        </text>
+        <% if count > 0 %>
+          <text x="<%= s[:label_x] %>" y="<%= s[:label_y] + 10 %>"
+                text-anchor="middle" font-size="8" fill="#555"
+                style="pointer-events: none;">
+            <%= count %>
+          </text>
+        <% end %>
+      <% end %>
+
+      <%# McCovey Cove label %>
+      <text x="52" y="200" font-size="8" fill="#1565c0" font-style="italic">McCovey</text>
+      <text x="52" y="210" font-size="8" fill="#1565c0" font-style="italic">Cove</text>
+
+      <%# Legend %>
+      <text x="10" y="370" font-size="8" fill="#999">Low</text>
+      <% 5.times do |i| %>
+        <rect x="<%= 28 + i * 18 %>" y="362" width="16" height="8"
+              fill="<%= section_color(i + 1, 5) %>" rx="1"/>
+      <% end %>
+      <text x="120" y="370" font-size="8" fill="#999">High</text>
+    </svg>
+  </div>
+
+  <%# — Right panel: insight display — %>
+  <div style="width: 300px; flex-shrink: 0;">
+    <div id="insight-panel"
+         style="background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 12px;
+                padding: 1.25rem; min-height: 200px;">
+      <p style="color: #aaa; font-size: 0.9rem; margin: 0;">
+        Click a section on the heatmap to see stats and a Claude-generated insight.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function fetchInsight(section, hand) {
+    const panel = document.getElementById('insight-panel');
+    panel.innerHTML = '<p style="color:#aaa; font-size:0.9rem;">Loading insight...</p>';
+
+    const params = new URLSearchParams({ section });
+    if (hand && hand !== 'null') params.append('hand', hand);
+
+    fetch('/heatmap/section?' + params.toString())
+      .then(r => r.json())
+      .then(data => {
+        const s = data.stats;
+        panel.innerHTML = `
+          <h3 style="margin: 0 0 0.75rem; font-size: 1rem; font-weight: 600;">
+            Section ${data.section}
+          </h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem;">
+            <div style="background: white; border-radius: 8px; padding: 10px; border: 1px solid #eee;">
+              <div style="font-size: 11px; color: #999; margin-bottom: 2px;">Total balls</div>
+              <div style="font-size: 20px; font-weight: 600;">${s.total}</div>
+            </div>
+            <div style="background: white; border-radius: 8px; padding: 10px; border: 1px solid #eee;">
+              <div style="font-size: 11px; color: #999; margin-bottom: 2px;">Home runs</div>
+              <div style="font-size: 20px; font-weight: 600;">${s.home_runs}</div>
+            </div>
+            <div style="background: white; border-radius: 8px; padding: 10px; border: 1px solid #eee;">
+              <div style="font-size: 11px; color: #999; margin-bottom: 2px;">Avg exit velo</div>
+              <div style="font-size: 20px; font-weight: 600;">${s.avg_exit_velocity} mph</div>
+            </div>
+            <div style="background: white; border-radius: 8px; padding: 10px; border: 1px solid #eee;">
+              <div style="font-size: 11px; color: #999; margin-bottom: 2px;">L / R split</div>
+              <div style="font-size: 20px; font-weight: 600;">${s.left_pct}% / ${s.right_pct}%</div>
+            </div>
+          </div>
+          <div style="background: #eef4ff; border-radius: 8px; padding: 12px; border-left: 3px solid #4a90d9;">
+            <div style="font-size: 10px; font-weight: 600; color: #4a90d9; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em;">
+              Claude's take
+            </div>
+            <p style="margin: 0; font-size: 0.875rem; line-height: 1.6; color: #333;">
+              ${data.insight}
+            </p>
+          </div>
+        `;
+      })
+      .catch(() => {
+        panel.innerHTML = '<p style="color: red; font-size: 0.9rem;">Failed to load insight.</p>';
+      });
+  }
+</script>

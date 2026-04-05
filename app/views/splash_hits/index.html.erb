@@ -1,0 +1,57 @@
+<div style="padding: 2rem; font-family: sans-serif; max-width: 800px;">
+  <div style="margin-bottom: 0.5rem;">
+    <%= link_to "← Back to heatmap", root_path,
+        style: "font-size: 0.85rem; color: #4a90d9; text-decoration: none;" %>
+  </div>
+
+  <h1 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 0.25rem;">
+    McCovey Cove Splash Hit Tracker
+  </h1>
+  <p style="color: #666; font-size: 0.9rem; margin-bottom: 0.25rem;">
+    108 splash hits have landed in the bay since Oracle Park opened in 2000.
+    Barry Bonds accounts for 35 of them.
+  </p>
+  <p style="color: #999; font-size: 0.8rem; margin-bottom: 2rem;">
+    Showing a curated selection of notable splash hits.
+  </p>
+
+  <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+    <thead>
+      <tr style="border-bottom: 2px solid #e0e0e0; text-align: left;">
+        <th style="padding: 8px 12px; color: #999; font-weight: 500;">#</th>
+        <th style="padding: 8px 12px; color: #999; font-weight: 500;">Batter</th>
+        <th style="padding: 8px 12px; color: #999; font-weight: 500;">Date</th>
+        <th style="padding: 8px 12px; color: #999; font-weight: 500;">Pitcher</th>
+        <th style="padding: 8px 12px; color: #999; font-weight: 500;">Distance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @splash_hits.each_with_index do |hit, i| %>
+        <tr style="border-bottom: 1px solid #f0f0f0;
+                   background: <%= hit.batter_name == 'Barry Bonds' ? '#fffbf0' : 'white' %>;">
+          <td style="padding: 10px 12px; color: #aaa;"><%= i + 1 %></td>
+          <td style="padding: 10px 12px; font-weight: <%= hit.batter_name == 'Barry Bonds' ? '600' : '400' %>;">
+            <%= hit.batter_name %>
+            <% if hit.batter_name == "Barry Bonds" %>
+              <span style="font-size: 0.75rem; background: #fff3cd; color: #856404;
+                           padding: 1px 6px; border-radius: 4px; margin-left: 4px;">GOAT</span>
+            <% end %>
+          </td>
+          <td style="padding: 10px 12px; color: #555;">
+            <%= hit.game_date.strftime("%b %-d, %Y") %>
+          </td>
+          <td style="padding: 10px 12px; color: #555;"><%= hit.pitcher_name %></td>
+          <td style="padding: 10px 12px; font-weight: 500;">
+            <%= hit.distance.to_i %> ft
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div style="margin-top: 1.5rem; padding: 1rem; background: #e8f4fd;
+              border-radius: 8px; font-size: 0.85rem; color: #1565c0;">
+    McCovey Cove sits just beyond the right field wall along the San Francisco Bay.
+    A kayak patrol waits outside the park on game days to retrieve balls that land in the water.
+  </div>
+</div>

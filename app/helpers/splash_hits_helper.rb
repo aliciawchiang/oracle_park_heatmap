@@ -1,0 +1,2 @@
+module SplashHitsHelper
+end
